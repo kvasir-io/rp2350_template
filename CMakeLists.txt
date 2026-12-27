@@ -31,7 +31,7 @@ project(
 include(${KVASIR_ROOT}/cmake/util.cmake)
 
 # LOG_REFLECTED_STRUCTS OFF: no log line here formats a reflectable struct, so the log variants parse no aglio/glaze. A
-# firmware that logs one says ON (it fails to compile with OFF: "undefined template remote_fmt::formatter<S>").
+# firmware that logs one says ON (with OFF it fails to compile: "S has no remote_fmt::formatter", and what to do).
 kvasir_executable_variants(
     ""
     SOURCES

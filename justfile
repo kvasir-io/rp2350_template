@@ -54,8 +54,8 @@ devices_root := env('KVASIR_DEVICES_ROOT', tree / 'kvasir_devices')
 
 # Which J-Link on USB: a serial number or a nickname. Empty takes the only one
 # connected; with two on the bus JLinkExe cannot connect and the printer refuses
-# to start, so name it here or with $JLINK_PROBE.
-probe := env('JLINK_PROBE', '')
+# to start, so name it: `just probe=<nickname or serial> ...`.
+probe := ""
 
 variants := "debug release release_log sanitize"
 default_variant := "release_log"

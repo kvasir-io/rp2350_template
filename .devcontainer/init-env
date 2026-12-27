@@ -4,7 +4,8 @@
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Read configuration from jlink.conf if it exists
+# Read configuration from jlink.conf if it exists; nothing else sets the address (JLINK_IP in the shell's environment does not)
+JLINK_IP=""
 if [ -f "$SCRIPT_DIR/jlink.conf" ]; then
     # Source the config file to get JLINK_IP value
     if ! source "$SCRIPT_DIR/jlink.conf" 2>/dev/null; then

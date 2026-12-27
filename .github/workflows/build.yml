@@ -53,6 +53,49 @@ jobs:
             docker_build/*.map
             docker_build/*_string_constants.json
 
+  # A machine that has never seen SEGGER's software (the container image above has it): the first configure, the images
+  # and the printer build, and what needs a J-Link says so. README, "Without SEGGER's Software".
+  without_segger:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+
+    steps:
+      - name: Set up the toolchain
+        run: |
+          pacman -Syu --noconfirm --disable-download-timeout
+          pacman -S --noconfirm --disable-download-timeout git cmake ninja base-devel python pkgconf libusb clang llvm lld
+          if command -v JLinkExe || test -e /opt/SEGGER; then exit 1; fi
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Configure
+        run: env CC=clang CXX=clang++ cmake -S . -B build -G Ninja -DUSE_FORCE_FETCH=ON
+
+      - name: Build an image and the host tools
+        run: |
+          cmake --build build --target release_log uc_log_printer
+          test -s build/release_log_flash.uf2
+
+      - name: Flash and log say what is missing
+        timeout-minutes: 10
+        run: |
+          if cmake --build build --target flash_release_log > flash.txt 2>&1; then exit 1; fi
+          grep "J-Link software (JLinkExe) was not found" flash.txt
+          grep "<target>_flash.uf2" flash.txt
+          if cmake --build build --target log_release_log > log.txt 2>&1; then exit 1; fi
+          grep "built without SEGGER's J-Link library" log.txt
+
+      - name: Configure for a Kvasir debug probe
+        run: |
+          cmake -DKVASIR_DEBUG_PROBE=usb build
+          cmake --build build --target release_log
+          grep -x -e --usb_probe build/release_log.printer_args
+
   release:
     runs-on: ubuntu-latest
     needs: build_firmware
