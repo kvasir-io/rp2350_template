@@ -31,6 +31,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Build all targets
 echo "Building all targets..."
-cmake --build "${BUILD_DIR}" --parallel
+# as many jobs as cores: a bare --parallel is no limit at all for make (a CI runner ran out of memory)
+cmake --build "${BUILD_DIR}" --parallel "$(nproc)"
 
 echo "Build complete! Artifacts in ${BUILD_DIR}/"

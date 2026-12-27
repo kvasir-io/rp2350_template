@@ -52,5 +52,5 @@ else
 fi
 
 echo "Building peripherals headers"
-cmake --build "${BUILD_DIR}" --target core_peripherals peripherals --parallel
+cmake --build "${BUILD_DIR}" --target core_peripherals peripherals --parallel "$(nproc)"
 echo "Peripheral headers build complete! Artifacts in ${BUILD_DIR}/"
