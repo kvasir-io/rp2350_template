@@ -21,8 +21,11 @@ jobs:
       - name: Configure git safe directory
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
+      # fw.py (the image's Kvasir_SDK): a warning fails the step; Ninja, because it builds without -j
       - name: Build firmware
-        run: ./scripts/build.sh
+        run: |
+          ./scripts/configure.sh docker_build -DUSE_FORCE_FETCH=ON -G Ninja
+          python3 -B /opt/kvasir/tools/fw.py build-all --tree docker_build --ok "the firmware built warning-free"
 
       # the main TU's preprocessed lines against header_cost.toml (the image's Kvasir_SDK tools/header_cost.py): a TU
       # past its ceiling + margin fails; one far below says "lower it" and passes
